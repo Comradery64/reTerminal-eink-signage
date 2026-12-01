@@ -58,34 +58,7 @@ spec:
           annotations:
             summary: "Display {{ $labels.device }} hasn't reported in {{ $value | printf \"%.0f\" }}s"
             description: "No telemetry from {{ $labels.device }} — possible dead battery or network issue."
----
-# Alertmanager routing example. Merge `route`/`receivers` into your existing Alertmanager config
-# (or AlertmanagerConfig CRD). Routes the facilities team's alerts to the building manager's channel.
-apiVersion: monitoring.coreos.com/v1alpha1
-kind: AlertmanagerConfig
-metadata:
-  name: facilities-routing
-  namespace: meeting-displays
-  labels:
-    release: kube-prometheus-stack
-spec:
-  route:
-    receiver: building-manager
-    groupBy: ["alertname"]
-    groupWait: 30s
-    groupInterval: 5m
-    repeatInterval: 24h          # don't nag; matches the broker's min_renotify
-    matchers:
-      - name: team
-        value: facilities
-  receivers:
-    - name: building-manager
-      slackConfigs:
-        - apiURL:
-            # Reference a Secret key holding the Slack webhook URL (do not inline it).
-            name: alertmanager-slack
-            key: webhook-url
-          channel: "#facilities-displays"
-          sendResolved: true
-          title: '{{ .CommonAnnotations.summary }}'
-          text: '{{ range .Alerts }}{{ .Annotations.description }}{{ "\n" }}{{ end }}'
+
+# Alert delivery to people is done by the broker itself (alerts.channels: lark / webpush —
+# see config.example.yaml), not by an AlertmanagerConfig: these rules make the conditions
+# visible in Prometheus/Grafana, and the broker sends one message per transition.
