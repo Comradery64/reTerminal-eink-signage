@@ -77,8 +77,10 @@ TOKEN=demo-token ../tools/fake_device.sh battery-demo
 
 # Firmware
 cd firmware
+# Broker host + NTP server go in firmware/sdkconfig.defaults.local BEFORE set-target (see
+# docs/BUILD-GUIDE.md); Wi-Fi and the device token are provisioned into NVS. The build refuses an
+# empty broker host or NTP server.
 idf.py set-target esp32s3
-idf.py menuconfig          # set Wi-Fi, broker host, device token (or use NVS provisioning)
 # Drop your broker's CA root cert at firmware/main/certs/broker_ca.pem (see certs/README.md)
 idf.py build flash monitor
 ```
