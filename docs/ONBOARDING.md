@@ -284,10 +284,3 @@ required `room` (the calendar address) to be unique. What was missing was everyt
 
 Both panels in a room render the same image: `Label` deliberately never reaches the renderer,
 since it's an operator-facing distinction, not something to print on a door plaque.
-
-## Immediate cleanup items found this session (not yet done)
-
-- The 1Password item holding the fleet Wi-Fi credential records the wrong SSID, so anyone
-  provisioning from it bakes a network name into NVS that the display can't join. Fix or delete
-  the item so it can't mislead the next flash. (Deliberately not naming the item or the network
-  here — this doc is version-controlled; look the credential up in 1Password.)
