@@ -213,10 +213,16 @@ Wi-Fi and the device token are **not** build-time settings: they live in the uni
 offset `0x9000`) and are written by `tools/provision_device.sh`. `idf.py flash` never touches NVS.
 
 ```bash
-# 1. Build (ESP-IDF 5.5). Set CONFIG_MD_BROKER_HOST to your broker hostname (must match the cert).
+# 1. Build (ESP-IDF 5.5). Put your deployment settings in firmware/sdkconfig.defaults.local
+#    (gitignored; layered on sdkconfig.defaults). The build refuses an empty broker host or NTP
+#    server. Defaults are only read when sdkconfig is generated, so after editing the .local file
+#    run `idf.py set-target esp32s3` again (or delete sdkconfig).
 cd firmware
+cat > sdkconfig.defaults.local <<'EOF'
+CONFIG_MD_BROKER_HOST="displays.example.internal"   # must match the broker cert
+CONFIG_MD_SNTP_SERVER="192.0.2.10"                   # an NTP server the displays can reach
+EOF
 idf.py set-target esp32s3
-idf.py menuconfig
 idf.py build
 cd ..
 

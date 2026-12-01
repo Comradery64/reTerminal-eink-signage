@@ -14,6 +14,15 @@ namespace cfg {
 constexpr const char* BROKER_HOST = CONFIG_MD_BROKER_HOST;      // e.g. "displays.example.internal"
 constexpr uint16_t    BROKER_PORT = CONFIG_MD_BROKER_PORT;      // 443
 constexpr const char* SNTP_SERVER = CONFIG_MD_SNTP_SERVER;     // your NTP server, set before first TLS fetch
+#if !CONFIG_MD_BENCH_STATIC_FRAME
+// A deployed unit with an empty broker host or NTP server boots, joins Wi-Fi, and then can never
+// set its clock or reach the broker. Fail the build instead: set both in sdkconfig.defaults.local
+// (or menuconfig), then delete sdkconfig so the defaults are re-read. Bench mode never networks.
+static_assert(sizeof(CONFIG_MD_BROKER_HOST) > 1,
+              "CONFIG_MD_BROKER_HOST is empty: set it in firmware/sdkconfig.defaults.local, then delete firmware/sdkconfig");
+static_assert(sizeof(CONFIG_MD_SNTP_SERVER) > 1,
+              "CONFIG_MD_SNTP_SERVER is empty: set it in firmware/sdkconfig.defaults.local, then delete firmware/sdkconfig");
+#endif
 constexpr const char* DISPLAY_PATH_PREFIX   = "/api/v1/display/";
 constexpr const char* TELEMETRY_PATH_PREFIX = "/api/v1/telemetry/";
 
